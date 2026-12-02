@@ -72,6 +72,14 @@ xterm*|rxvt*)
     ;;
 esac
 
+# Terminal default colors: amber text on black (OSC 10/11; same look as the office terminal).
+# Only when stdout is a terminal. Undo for the current window: printf '\e]110\a\e]111\a'
+case "$TERM" in
+xterm*|rxvt*)
+    [ -t 1 ] && printf '\e]10;#dbaa55\a\e]11;#000000\a'
+    ;;
+esac
+
 # enable color support of ls and also add handy aliases
 if [ -x /usr/bin/dircolors ]; then
     test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
@@ -126,6 +134,7 @@ alias note='cd /mnt/c/Projects/note'
 alias now='date "+%Y-%m-%d %H:%M:%S"'
 export PATH="$HOME/.local/bin:$PATH"
 alias gdrive='cd "$GDRIVE"'
+alias mmwave='cd /mnt/c/Projects/mmwave'
 
 # added by ghost-initialize
 export PATH="/home/developer/ghost/bin:$PATH"
