@@ -31,3 +31,8 @@ API の鍵は API では作れないので、ここだけは画面で行う。
 |---|---|---|
 | aws_cli_run.sh | `.env` の鍵で aws のコマンドを 1 つ実行する。ほかの道具の土台 | 渡したコマンド次第 |
 | aws_cost_monthly_get.sh | 月ごと・サービスごとの実際の費用（Cost Explorer） | 無し（1 回 0.01 ドル） |
+| aws_ec2_ubuntu_ami_get.sh | Canonical の最新の Ubuntu のイメージ ID | 無し |
+| aws_ec2_key_import.sh | SSH の公開鍵を EC2 の鍵ペアとして登録（冪等） | 鍵ペアの登録 |
+| aws_ec2_security_group_create.sh | 空のセキュリティグループを作る（冪等） | グループの作成 |
+| aws_ec2_ingress_allow.sh | セキュリティグループに TCP の受け入れを 1 つ足す（冪等） | 規則の追加 |
+| aws_ec2_instance_create.sh | インスタンスを 1 台作る（Name で冪等、IMDSv2、gp3）。`--dry-run` は AWS 側の試行 | 起動（費用が発生） |
