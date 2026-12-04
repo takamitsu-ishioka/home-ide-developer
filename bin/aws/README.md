@@ -1,0 +1,33 @@
+# aws
+
+AWS を画面ではなく CLI のスクリプトで操作する道具。  
+案件ごとの値（ドメイン、IP、ゾーン ID など）は持たず、引数で受け取る。  
+
+## 前提
+
+- AWS CLI v2 を `~/.local` に入れる（sudo 不要）:  
+  `curl -sSfLo awscliv2.zip https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip && unzip -q awscliv2.zip && ./aws/install -i ~/.local/aws-cli -b ~/.local/bin`  
+- 鍵は `.env`（`.env.template` からヒトが作る。`chmod 600`）。道具は `aws_cli_run.sh` を通して鍵を aws の process にだけ渡す。`~/.aws` は使わない  
+
+## 鍵の作り方（ヒトが AWS の画面で 1 回だけ）
+
+API の鍵は API では作れないので、ここだけは画面で行う。  
+
+1. `iam_policy_template.json` の `<END_DATE>`（例: 2027-01-31）、`<REGION>`（例: ap-northeast-1）、`<HOSTED_ZONE_ID>` を埋める  
+2. IAM → ポリシーの作成 → JSON に貼る  
+3. IAM → ユーザーの作成（コンソールへのアクセスは無し）→ 1 のポリシーだけを付ける  
+4. そのユーザーのアクセスキーを作り、`.env` に書く  
+5. `aws_cli_run.sh sts get-caller-identity` で確かめる  
+
+方針:  
+
+- 権限は仕事に要るものだけ。IAM の操作は入れない（道具が自分の権限を広げられないように）  
+- ポリシーに期限（`aws:CurrentTime`）を入れる。仕事が済んだら鍵とユーザーを消す  
+- 消す操作（インスタンスの削除、RDS の削除など）は入れない。要るときに足す  
+
+## 道具
+
+| 道具 | 何をするか | 副作用 |
+|---|---|---|
+| aws_cli_run.sh | `.env` の鍵で aws のコマンドを 1 つ実行する。ほかの道具の土台 | 渡したコマンド次第 |
+| aws_cost_monthly_get.sh | 月ごと・サービスごとの実際の費用（Cost Explorer） | 無し（1 回 0.01 ドル） |
