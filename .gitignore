@@ -83,3 +83,6 @@ bin/due_watch/teams_channels.local.tsv
 /note-article-manager/
 /starship-jp/
 /projects/survival-strategy/
+
+# bin/aws: filled-in policies and other per-account files (CLAUDE.md: _ files are untracked)
+bin/aws/_*
