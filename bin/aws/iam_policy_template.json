@@ -4,9 +4,16 @@
     {
       "Sid": "ReadCost",
       "Effect": "Allow",
-      "Action": ["ce:GetCostAndUsage", "sts:GetCallerIdentity"],
+      "Action": [
+        "ce:GetCostAndUsage",
+        "sts:GetCallerIdentity"
+      ],
       "Resource": "*",
-      "Condition": {"DateLessThan": {"aws:CurrentTime": "<END_DATE>T00:00:00Z"}}
+      "Condition": {
+        "DateLessThan": {
+          "aws:CurrentTime": "<END_DATE>T00:00:00Z"
+        }
+      }
     },
     {
       "Sid": "Ec2InOneRegion",
@@ -27,8 +34,12 @@
       ],
       "Resource": "*",
       "Condition": {
-        "StringEquals": {"aws:RequestedRegion": "<REGION>"},
-        "DateLessThan": {"aws:CurrentTime": "<END_DATE>T00:00:00Z"}
+        "StringEquals": {
+          "aws:RequestedRegion": "<REGION>"
+        },
+        "DateLessThan": {
+          "aws:CurrentTime": "<END_DATE>T00:00:00Z"
+        }
       }
     },
     {
@@ -42,16 +53,27 @@
       ],
       "Resource": "*",
       "Condition": {
-        "StringEquals": {"aws:RequestedRegion": "<REGION>"},
-        "DateLessThan": {"aws:CurrentTime": "<END_DATE>T00:00:00Z"}
+        "StringEquals": {
+          "aws:RequestedRegion": "<REGION>"
+        },
+        "DateLessThan": {
+          "aws:CurrentTime": "<END_DATE>T00:00:00Z"
+        }
       }
     },
     {
       "Sid": "Route53ListZones",
       "Effect": "Allow",
-      "Action": ["route53:ListHostedZones", "route53:GetChange"],
+      "Action": [
+        "route53:ListHostedZones",
+        "route53:GetChange"
+      ],
       "Resource": "*",
-      "Condition": {"DateLessThan": {"aws:CurrentTime": "<END_DATE>T00:00:00Z"}}
+      "Condition": {
+        "DateLessThan": {
+          "aws:CurrentTime": "<END_DATE>T00:00:00Z"
+        }
+      }
     },
     {
       "Sid": "Route53OneZone",
@@ -62,7 +84,26 @@
         "route53:ChangeResourceRecordSets"
       ],
       "Resource": "arn:aws:route53:::hostedzone/<HOSTED_ZONE_ID>",
-      "Condition": {"DateLessThan": {"aws:CurrentTime": "<END_DATE>T00:00:00Z"}}
+      "Condition": {
+        "DateLessThan": {
+          "aws:CurrentTime": "<END_DATE>T00:00:00Z"
+        }
+      }
+    },
+    {
+      "Sid": "SesReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ses:Get*",
+        "ses:List*",
+        "ses:Describe*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "DateLessThan": {
+          "aws:CurrentTime": "<END_DATE>T00:00:00Z"
+        }
+      }
     }
   ]
 }
