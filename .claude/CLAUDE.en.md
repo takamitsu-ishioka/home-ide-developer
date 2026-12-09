@@ -85,6 +85,8 @@ and DJC replaces this with mechanical convergence judgment.
   - However, data is limited to primary information. Other data must have its file name prefixed with "_" and be ignored via .gitignore.
   - Among document files, those containing instructions to agents are primary files, so editing is prohibited unless explicitly specified in the prompt.
   - Do not commonize things that "can" be commonized. Commonize things that "must" be commonized.
+  - Don't bundle. Different software and different responsibilities get separate entry points. If you're tempted to bundle them for convenience, don't. Instead, write a procedure (a script or a guide) that combines them.
+    - Example: In JibunDev, a shortcut bundled a terminal and Claude Code, and the user lost the terminal they type into by hand (2026-12-09).
   - Ensure idempotency.
   - Consolidate the initialization process required to actually use a given repository into a single command.
     Example: initialize.sh
