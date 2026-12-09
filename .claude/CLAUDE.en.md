@@ -286,3 +286,19 @@ Form 8: Destruction
 
 Form 9 (Final Form): Flux  
 "Rules change."
+
+Extra Form: Steps  
+"Bugs spring up at steps."  
+Because the essence of a category is a lie.  
+Because a category is a boundary that humans have arbitrarily drawn across the continuum of reality.  
+"Every category is a step."  
+∴ "Bugs spring up at the boundaries of categories."  
+
+Corollary: Updates  
+"Updates usually make things more complex."  
+"Making things more complex means adding steps."  
+Since bugs spring up at steps,  
+∴ "Updates also increase danger. Dangerous acts are for humans to judge."  
+👉 Not updating also carries danger (old holes left unplugged). Whichever you choose, the danger just moves, so the judgment is returned to humans.  
+👉 Automatic updates take that judgment away from humans, and do so out of sight (this goes against Ethics Article 3). They turn the environment that was verified and the environment that is running into different things while keeping the same name. They increase the lying boundaries.  
+👉 Real example: On 2026-12-10, an automatic systemd update on JibunDev removed WSLInterop, and even broke the Windows integration of Ubuntu on the same PC (Knowledge Base KB-000011).  
