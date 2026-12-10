@@ -73,7 +73,7 @@ cat > "$tmp_in"
 # observed to make it refuse the whole document, claiming no input was
 # given. --safe-mode disables CLAUDE.md/skills/plugins/etc auto-loading
 # without touching auth, which the more surgical --bare would have.
-claude -p --safe-mode --allowedTools "" --model sonnet --system-prompt "$system_prompt" --output-format text \
+claude -p --safe-mode --tools "" --strict-mcp-config --disable-slash-commands --model sonnet --system-prompt "$system_prompt" --output-format text \
   < "$tmp_in" > "$tmp_out" &
 claude_pid=$!
 
