@@ -1,6 +1,6 @@
 #!/bin/bash
-# Claude Code のセッションを Markdown にして、決まった場所に <セッション開始の ISO 日時>.md で保存する。
-# 保存先は claude_session_save_dir.txt に書く。日時はローカルタイムの ISO 8601 基本形式(Windows のファイル名に : は使えない)。
+# Claude Code のセッションを Markdown にして、決まった場所に <セッション開始の日時>.md で保存する。
+# 保存先は claude_session_save_dir.txt に書く。日時はローカルタイムの yyyy-mm-dd_HH-MM-SS(Windows のファイル名に : は使えない)。
 # latest は、最後に更新されたヒトとの対話。スクリプトが claude -p で作ったセッションは選ばない。
 # 同じセッションを保存し直すと、同じファイルを新しい内容で置き換える。
 # 保存したログには認証情報や私的な話が混ざりうる。公開する前に必ず検査する。

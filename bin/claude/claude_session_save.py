@@ -1,6 +1,6 @@
 """Implementation for claude_session_save.sh; do not run directly.
 
-Picks one session and prints: session_id, start time (local, ISO 8601 basic), path.
+Picks one session and prints: session_id, start time (local, yyyy-mm-dd_HH-MM-SS), path.
 """
 import json
 import sys
@@ -31,7 +31,7 @@ def main(arg):
         started, interactive = inspect(s["path"])
         if started and (interactive or arg != "latest"):
             local = datetime.fromisoformat(started.replace("Z", "+00:00")).astimezone()
-            print(s["session_id"], local.strftime("%Y%m%dT%H%M%S"), s["path"], sep="\t")
+            print(s["session_id"], local.strftime("%Y-%m-%d_%H-%M-%S"), s["path"], sep="\t")
             return
     sys.exit(f"claude_session_save: no session found: {arg}. Next: see claude_session_list.sh tsv")
 
