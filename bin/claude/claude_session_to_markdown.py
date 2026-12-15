@@ -46,6 +46,19 @@ def extract_assistant_text(content):
     return "\n\n".join(parts)
 
 
+def queued_human_text(obj):
+    """Return text typed while Claude was working (logged as an attachment, not a user message)."""
+    attachment = obj.get("attachment") or {}
+    if obj.get("type") != "attachment" or attachment.get("type") != "queued_command":
+        return ""
+    if (attachment.get("origin") or {}).get("kind") != "human":
+        return ""
+    prompt = attachment.get("prompt") or ""
+    if isinstance(prompt, str):
+        prompt = [{"type": "text", "text": prompt}]
+    return extract_user_text(prompt)
+
+
 def format_local_timestamp(iso_timestamp):
     return datetime.fromisoformat(iso_timestamp).astimezone().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -58,8 +71,14 @@ def convert(jsonl_path):
             if obj.get("isSidechain"):
                 continue
             t = obj.get("type")
+            queued = queued_human_text(obj)
+            if queued:
+                messages.append(("user", queued, obj.get("timestamp")))
+                continue
             if t not in ("user", "assistant"):
                 continue
+            if t == "user" and (obj.get("origin") or {}).get("kind") == "task-notification":
+                continue  # バックグラウンド処理の通知。ヒトの発言ではない
             content = obj.get("message", {}).get("content", [])
             if isinstance(content, str):
                 content = [{"type": "text", "text": content}]
