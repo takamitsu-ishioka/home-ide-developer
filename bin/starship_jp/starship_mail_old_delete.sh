@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Delete old mail from one user's INBOX on www.starship.jp (Dovecot, via doveadm).
-# A message is old when it was received more than <days> days ago (internal date;
+# <days>: a message is old when it was received more than <days> days (x 24 hours) ago.
+# <YYYY-MM-DD>: a message is old when it was received before 00:00 JST of that day
+# (converted to a Unix time here, because the server clock runs in UTC).
+# Both look at the received time (internal date;
 # doveadm "savedbefore" is not used because IMAP access can reset the saved date).
 # Connects with the ssh alias starship-jp and runs doveadm through sudo.
 # Mail that imc has already fetched stays in imc, because imc's mbsync uses
@@ -13,7 +16,7 @@ MAILBOX="INBOX"
 
 usage() {
   echo "$SCRIPT_NAME: $1" >&2
-  echo "usage: $SCRIPT_NAME <user> <days> [--dry-run] [--confirm]" >&2
+  echo "usage: $SCRIPT_NAME <user> <days|YYYY-MM-DD> [--dry-run] [--confirm]" >&2
   echo "example: $SCRIPT_NAME ishioka 30 --dry-run" >&2
   awk 'NR==1{next} /^#/{sub(/^# ?/, ""); print; next} {exit}' "${BASH_SOURCE[0]}" >&2
 }
@@ -46,12 +49,16 @@ if [[ ! "$user" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
   usage "Invalid user: $user"
   exit 1
 fi
-if [[ ! "$days" =~ ^[1-9][0-9]*$ ]]; then
-  usage "<days> must be a positive integer: $days"
+if [[ "$days" =~ ^[1-9][0-9]*$ ]]; then
+  before="${days}d"
+elif [[ "$days" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && before="$(TZ=Asia/Tokyo date -d "$days 00:00" +%s 2>/dev/null)"; then
+  :
+else
+  usage "The second argument must be a positive integer or a date (YYYY-MM-DD): $days"
   exit 1
 fi
 
-query="mailbox $MAILBOX before ${days}d"
+query="mailbox $MAILBOX before $before"
 
 remote() {
   ssh -o BatchMode=yes -o ConnectTimeout=15 "$SSH_HOST" "$1"
