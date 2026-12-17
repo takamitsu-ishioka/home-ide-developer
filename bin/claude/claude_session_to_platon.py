@@ -197,6 +197,9 @@ class Writer:
         self.push(speaker, buf)
 
     def insert(self, item):
+        if item.get("strong"):  # one bold scene, text only
+            self.events.append({"speaker": item["speaker"], "text": item["text"], "strong": True})
+            return
         if not item.get("images"):
             self.markdown(item["speaker"], item["text"])
             return

@@ -8,7 +8,8 @@
   "user_hold_ms": 1500,
   "inserts": [
     {"before": "2026-12-17 09:34:00", "speaker": "Claude Code（記録に無い発言。文脈から復元）", "text": "この時刻以後の最初の発言の前に入る。"},
-    {"before": "end", "speaker": "（成果物。発言ではない）", "text": "最後に入る。", "images": [{"src": "result.svg", "alt": "画像の説明"}]}
+    {"before": "end", "speaker": "（成果物。発言ではない）", "text": "最後に入る。", "images": [{"src": "result.svg", "alt": "画像の説明"}]},
+    {"before": "end", "speaker": "（制作の記録。発言ではない）", "text": "太字で出す 1 行。", "strong": true}
   ],
   "code_figures": [
     {"starts_with": "flowchart", "src": "flow.svg", "alt": "同じ書き出しのコードブロックを、この画像に差し替える"}
