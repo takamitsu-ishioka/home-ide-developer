@@ -1,0 +1,16 @@
+{
+  "title": "対話の題",
+  "date_label": "2026-12-17",
+  "summary": "だれとだれの、いつの対話の原文か。",
+  "provenance": "出どころ、原文と違うところ、公開の許可の有無。",
+  "user_speaker": "利用者の名前",
+  "assistant_speaker": "Claude Code",
+  "user_hold_ms": 1500,
+  "inserts": [
+    {"before": "2026-12-17 09:34:00", "speaker": "Claude Code（記録に無い発言。文脈から復元）", "text": "この時刻以後の最初の発言の前に入る。"},
+    {"before": "end", "speaker": "（成果物。発言ではない）", "text": "最後に入る。", "images": [{"src": "result.svg", "alt": "画像の説明"}]}
+  ],
+  "code_figures": [
+    {"starts_with": "flowchart", "src": "flow.svg", "alt": "同じ書き出しのコードブロックを、この画像に差し替える"}
+  ]
+}
