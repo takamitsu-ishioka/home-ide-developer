@@ -38,6 +38,11 @@
 # 時間帯の中で、その日まだ送っていないものだけを送る。副作用は通知と送った記録のみ。
 */5 6-11 * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/reminder/reminder_due_send.sh" now >> "$HOME/bin/reminder/_send.log" 2>&1
 
+# platon: ChatGPT と Claude が作った対話の zip を、C:\Temp から消えない置き場(git の外)へ写す。
+# 同じ中身は 1 回だけ。元の zip は変えない。この PC は毎晩止まるので、昼と夜の 1 日 2 回。
+21 12,20 * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/platon/platon_zip_store.sh" /mnt/c/Temp/chatgpt_platon_files "$HOME/projects/survival-strategy/_platon_zips" >> "$HOME/bin/platon/_store.log" 2>&1
+23 12,20 * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/platon/platon_zip_store.sh" /mnt/c/Temp/claude_platon_files "$HOME/projects/survival-strategy/_platon_zips" >> "$HOME/bin/platon/_store.log" 2>&1
+
 # ログの日替わり切り替え: due_watch の各ログを <log>.<日付> へ移し、7日より前を消す。
 # この PC は毎晩止まるので日中(12:01)に。各ジョブは毎回 >> で開き直すので移動後も新しいログに書く。
-1 12 * * * "$HOME/bin/cron/cron_run.sh" cron_log_rotate.sh 7 "$HOME"/bin/due_watch/_*.log "$HOME/bin/reminder/_send.log" "$HOME/bin/starship_jp/_mail_count_watch.log" "$HOME/bin/cron/_log_rotate.log" >> "$HOME/bin/cron/_log_rotate.log" 2>&1
+1 12 * * * "$HOME/bin/cron/cron_run.sh" cron_log_rotate.sh 7 "$HOME"/bin/due_watch/_*.log "$HOME/bin/reminder/_send.log" "$HOME/bin/starship_jp/_mail_count_watch.log" "$HOME/bin/platon/_store.log" "$HOME/bin/cron/_log_rotate.log" >> "$HOME/bin/cron/_log_rotate.log" 2>&1
