@@ -36,3 +36,5 @@ Principles:
 | aws_ec2_security_group_create.sh | Creates an empty security group (idempotent) | Creates a group |
 | aws_ec2_ingress_allow.sh | Adds one TCP ingress rule to a security group (idempotent) | Adds a rule |
 | aws_ec2_instance_create.sh | Creates one instance (idempotent by Name, IMDSv2, gp3). `--dry-run` is a trial run on the AWS side | Launches an instance (incurs costs) |
+| aws_ec2_address_attach.sh | Gives an instance a fixed IPv4 (Elastic IP) (idempotent by Name) | Allocates an address (incurs costs until released, even after the instance is gone) |
+| aws_route53_record_upsert.sh | Creates or replaces one Route 53 record (A, AAAA, CNAME, TXT; idempotent) | Changes DNS |

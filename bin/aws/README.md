@@ -36,3 +36,5 @@ API の鍵は API では作れないので、ここだけは画面で行う。
 | aws_ec2_security_group_create.sh | 空のセキュリティグループを作る（冪等） | グループの作成 |
 | aws_ec2_ingress_allow.sh | セキュリティグループに TCP の受け入れを 1 つ足す（冪等） | 規則の追加 |
 | aws_ec2_instance_create.sh | インスタンスを 1 台作る（Name で冪等、IMDSv2、gp3）。`--dry-run` は AWS 側の試行 | 起動（費用が発生） |
+| aws_ec2_address_attach.sh | インスタンスに固定の IPv4（Elastic IP）を付ける（Name で冪等） | 割り当て（費用が発生。インスタンスを消しても解放するまで続く） |
+| aws_route53_record_upsert.sh | Route 53 のレコードを 1 つ作るか置き換える（A・AAAA・CNAME・TXT、冪等） | DNS の変更 |
