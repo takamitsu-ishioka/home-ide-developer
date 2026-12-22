@@ -2,27 +2,11 @@
 
 Picks one session and prints: session_id, start time (local, yyyy-mm-dd_HH-MM-SS), path.
 """
-import json
 import sys
 from datetime import datetime
 
 from claude_session_list import find_session_by_id, iter_sessions
-
-
-def inspect(path):
-    """Return (started, interactive) from the log itself, not from file times."""
-    started, entrypoint = None, None
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            try:
-                obj = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            started = started or obj.get("timestamp")
-            entrypoint = entrypoint or obj.get("entrypoint")
-            if started and entrypoint:
-                break
-    return started, not (entrypoint or "").startswith("sdk")
+from claude_session_save_inspect import inspect
 
 
 def main(arg):

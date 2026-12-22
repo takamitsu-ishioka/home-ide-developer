@@ -39,6 +39,28 @@
           }
         ]
       }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/bin/claude/claude_session_save_hook.sh\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/bin/claude/claude_session_save_hook.sh\"",
+            "timeout": 60
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
