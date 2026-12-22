@@ -59,6 +59,8 @@ bin/freee.tgz
 # --- 一時作業領域・二次データ (機密性の高い個人情報を含む) ---
 tmp/
 money/*.csv
+# 対話ログの原本(不変の一次情報。会話の全文を含む。claude_session_save.sh が書く)
+/_dialogue_log/
 
 # --- .home-ide-developer/ (ローカルルートリポジトリ専用データ置き場。
 #     ディレクトリ名自体がキャッシュされたリポジトリ名 -- repo_name_sync.sh
