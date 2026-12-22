@@ -78,8 +78,13 @@ def local_iso(iso_timestamp):
 
 def convert(jsonl_path, session_id):
     with open(jsonl_path, encoding="utf-8") as f:
-        for line in f:
-            obj = json.loads(line)
+        for number, line in enumerate(f, 1):
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                # 壊れた行（例: クラッシュで NUL が書かれた行）は飛ばし、場所を知らせる
+                print(f"claude_session_to_tsv.py: {jsonl_path}:{number}: unreadable line skipped", file=sys.stderr)
+                continue
             if obj.get("isSidechain"):
                 continue
             t = obj.get("type")
