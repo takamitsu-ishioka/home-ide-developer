@@ -66,6 +66,18 @@ def queued_human_text(obj):
     return extract_user_text(prompt)
 
 
+def is_human(obj, content):
+    """False for "user" entries that Claude Code itself wrote: background notifications,
+    messages from other sessions, summaries after compaction, and inserted text such as
+    skill manuals. The line naming a pasted image's file is kept: it shows what the human pasted."""
+    if (obj.get("origin") or {}).get("kind", "human") != "human" or obj.get("isCompactSummary"):
+        return False
+    if not obj.get("isMeta"):
+        return True
+    texts = [b.get("text", "") for b in content if b.get("type") == "text"]
+    return bool(texts) and all(x.lstrip().startswith("[Image: ") for x in texts)
+
+
 def escape(text):
     return text.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
 
@@ -94,11 +106,11 @@ def convert(jsonl_path, session_id):
             else:
                 if t not in ("user", "assistant"):
                     continue
-                if t == "user" and (obj.get("origin") or {}).get("kind") == "task-notification":
-                    continue  # バックグラウンド処理の通知。ヒトの発言ではない
                 content = obj.get("message", {}).get("content", [])
                 if isinstance(content, str):
                     content = [{"type": "text", "text": content}]
+                if t == "user" and not is_human(obj, content):
+                    continue
                 text = extract_user_text(content) if t == "user" else extract_assistant_text(content)
                 role = "User" if t == "user" else "AI"
             if text:
