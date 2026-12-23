@@ -22,20 +22,26 @@ class SessionResolutionError(Exception):
     """Raised by resolve_session() when arg matches none or more than one session."""
 
 
-def iter_sessions():
-    """Return every top-level session (excludes subagents/ transcripts),
-    newest by mtime first, as dicts with session_id/path/mtime/title/
-    message_count/cwd."""
+def session_id_of(path):
+    return os.path.splitext(os.path.basename(path))[0]
+
+
+def session_paths():
+    """Return the path of every top-level session (excludes subagents/ transcripts)."""
     projects_dir = os.path.expanduser("~/.claude/projects")
-    jsonl_files = [
+    return [
         path
         for path in glob(os.path.join(projects_dir, "**", "*.jsonl"), recursive=True)
         if f"{os.sep}subagents{os.sep}" not in path
     ]
 
+
+def read_sessions(paths):
+    """Read the given session files whole; return dicts with session_id/path/
+    mtime/title/message_count/cwd, newest by mtime first."""
     sessions = []
-    for path in jsonl_files:
-        session_id = os.path.splitext(os.path.basename(path))[0]
+    for path in paths:
+        session_id = session_id_of(path)
         ai_title = ""
         custom_title = ""
         message_count = 0
@@ -74,11 +80,16 @@ def iter_sessions():
     return sessions
 
 
+def iter_sessions():
+    """Return every top-level session, newest by mtime first."""
+    return read_sessions(session_paths())
+
+
 def find_session_by_id(session_id):
-    for session in iter_sessions():
-        if session["session_id"] == session_id:
-            return session
-    return None
+    """Match on file names and read only the matching file: reading every
+    session takes about 10 s per 10,000 sessions."""
+    sessions = read_sessions([p for p in session_paths() if session_id_of(p) == session_id])
+    return sessions[0] if sessions else None
 
 
 def resolve_session(arg):
