@@ -78,6 +78,21 @@ WSL2のlocalhost自動転送によりWindows側の既定ブラウザでそのま
 (既定値は無い)。取り消し済み(cancelled)の予定は除外する。各行/要素は
 `id, date, time, title, reminders`(reminders配列は昇順)を持つ。
 
+## 期間の予定一覧を取得する(読み取り専用)
+
+```bash
+./gcal_event_range_list.sh TODAY 30 json
+```
+
+## 予定を1件、作成または変更する(終日・場所・複数日も可)
+
+```bash
+echo '{"title":"旅行","date":"2027-01-05","last_date":"2027-01-06","start":"","end":"","reminder":"none"}' | ./gcal_event_save.sh NEW --dry-run
+echo '{"location":"成田"}' | ./gcal_event_save.sh jsi2rum5ph3kc5shmcrren57vc --dry-run
+```
+
+内容はstdinのJSONで渡し、変更では書いた項目だけが変わる。項目の説明は、無引数で実行すると出る。
+
 ## 通知を1件追加・削除する
 
 既存の予定の通知設定は`overrides`という配列で管理されており、他の通知を保持したまま
