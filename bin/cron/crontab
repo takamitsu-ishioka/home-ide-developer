@@ -34,6 +34,11 @@
 # この PC は毎晩止まるので日中(12:11)に。超えている間は毎日1回届く。
 11 12 * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/starship_jp/starship_mail_count_watch.sh" 500 ishioka information kisaburo kisaburo_shop kokontei paypal ishioka-facilitator >> "$HOME/bin/starship_jp/_mail_count_watch.log" 2>&1
 
+# starship_jp: www.starship.jp に人らしい訪問があったら ntfy で通知する(毎分。1回 約1秒)。
+# サイトは何も送らず、この PC がアクセスログの新しい部分だけを読む。LINE Bot の訪問通知の代わりにする試み(2026-12-26)。
+# 副作用は通知と bin/starship_jp/_visit* の記録のみ。通知に IP アドレスは入れない。
+* * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/starship_jp/starship_visit_watch.sh" send >> "$HOME/bin/starship_jp/_visit_watch.log" 2>&1
+
 # reminder: 決まった曜日・時間帯のお知らせを ntfy でスマホへ送る(規則は bin/reminder/_reminders.tsv、git の外)。
 # 時間帯の中で、その日まだ送っていないものだけを送る。副作用は通知と送った記録のみ。
 */5 6-11 * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/reminder/reminder_due_send.sh" now >> "$HOME/bin/reminder/_send.log" 2>&1
@@ -45,4 +50,4 @@
 
 # ログの日替わり切り替え: due_watch の各ログを <log>.<日付> へ移し、7日より前を消す。
 # この PC は毎晩止まるので日中(12:01)に。各ジョブは毎回 >> で開き直すので移動後も新しいログに書く。
-1 12 * * * "$HOME/bin/cron/cron_run.sh" cron_log_rotate.sh 7 "$HOME"/bin/due_watch/_*.log "$HOME/bin/reminder/_send.log" "$HOME/bin/starship_jp/_mail_count_watch.log" "$HOME/bin/platon/_store.log" "$HOME/bin/cron/_log_rotate.log" >> "$HOME/bin/cron/_log_rotate.log" 2>&1
+1 12 * * * "$HOME/bin/cron/cron_run.sh" cron_log_rotate.sh 7 "$HOME"/bin/due_watch/_*.log "$HOME/bin/reminder/_send.log" "$HOME/bin/starship_jp/_mail_count_watch.log" "$HOME/bin/starship_jp/_visit_watch.log" "$HOME/bin/platon/_store.log" "$HOME/bin/cron/_log_rotate.log" >> "$HOME/bin/cron/_log_rotate.log" 2>&1

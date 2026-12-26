@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Send one short, non-sensitive message to a configured ntfy topic.
 # Reads configuration from the .env file next to this script.
+# --high: send this one with priority "high" whatever .env says. Phones can give each priority its own sound.
 set -euo pipefail
 
 SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
@@ -9,7 +10,7 @@ ENV_FILE="$SCRIPT_DIR/.env"
 
 usage() {
   echo "$SCRIPT_NAME: $1" >&2
-  echo "usage: $SCRIPT_NAME <message> [--dry-run] [--confirm]" >&2
+  echo "usage: $SCRIPT_NAME <message> [--high] [--dry-run] [--confirm]" >&2
   echo "example: $SCRIPT_NAME 'Codexの作業が完了しました'" >&2
   echo "example: printf '%s\\n' 'バックアップ完了' | $SCRIPT_NAME" >&2
   awk 'NR==1{next} /^#/{sub(/^# ?/, ""); print; next} {exit}' "${BASH_SOURCE[0]}" >&2
@@ -18,11 +19,13 @@ usage() {
 
 dry_run=false
 confirm=false
+high=false
 args=()
 for arg in "$@"; do
   case "$arg" in
     --dry-run) dry_run=true ;;
     --confirm) confirm=true ;;
+    --high) high=true ;;
     --*) usage "Unknown option: $arg"; exit 1 ;;
     *) args+=("$arg") ;;
   esac
@@ -63,6 +66,7 @@ set -a
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 set +a
+if "$high"; then NTFY_PRIORITY=high; fi
 
 for name in NTFY_SERVER NTFY_TOPIC NTFY_TITLE NTFY_PRIORITY; do
   if [ -z "${!name-}" ]; then
