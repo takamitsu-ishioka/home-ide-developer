@@ -88,3 +88,9 @@ bin/due_watch/teams_channels.local.tsv
 
 # bin/aws: filled-in policies and other per-account files (CLAUDE.md: _ files are untracked)
 bin/aws/_*
+
+# 鍵の置き場所と、アプリの署名の鍵。git add . で公開しないため
+/.aws/
+/.gnupg/
+/.cloudflared/
+/android/
