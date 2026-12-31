@@ -39,6 +39,11 @@
 # 副作用は通知と bin/starship_jp/_visit* の記録のみ。通知に IP アドレスは入れない。
 * * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/starship_jp/starship_visit_watch.sh" send >> "$HOME/bin/starship_jp/_visit_watch.log" 2>&1
 
+# starship_jp: www.starship.jp が攻撃されたらしいとき、ntfy のいちばん強い音で通知する(毎分。1回 約1秒)。
+# サーバーは読むだけ。
+# 2026-12-31 の侵入に、ヒトが聞くまで気づかなかったのがきっかけ。自分で配置した直後は starship_attack_watch.sh record を実行する。
+* * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/starship_jp/starship_attack_watch.sh" send >> "$HOME/bin/starship_jp/_attack_watch.log" 2>&1
+
 # reminder: 決まった曜日・時間帯のお知らせを ntfy でスマホへ送る(規則は bin/reminder/_reminders.tsv、git の外)。
 # 時間帯の中で、その日まだ送っていないものだけを送る。副作用は通知と送った記録のみ。
 */5 6-11 * * * "$HOME/bin/cron/cron_run.sh" "$HOME/bin/reminder/reminder_due_send.sh" now >> "$HOME/bin/reminder/_send.log" 2>&1
@@ -50,4 +55,12 @@
 
 # ログの日替わり切り替え: due_watch の各ログを <log>.<日付> へ移し、7日より前を消す。
 # この PC は毎晩止まるので日中(12:01)に。各ジョブは毎回 >> で開き直すので移動後も新しいログに書く。
-1 12 * * * "$HOME/bin/cron/cron_run.sh" cron_log_rotate.sh 7 "$HOME"/bin/due_watch/_*.log "$HOME/bin/reminder/_send.log" "$HOME/bin/starship_jp/_mail_count_watch.log" "$HOME/bin/starship_jp/_visit_watch.log" "$HOME/bin/platon/_store.log" "$HOME/bin/cron/_log_rotate.log" >> "$HOME/bin/cron/_log_rotate.log" 2>&1
+1 12 * * * "$HOME/bin/cron/cron_run.sh" cron_log_rotate.sh 7 "$HOME"/bin/due_watch/_*.log "$HOME/bin/reminder/_send.log" "$HOME/bin/starship_jp/_mail_count_watch.log" "$HOME/bin/starship_jp/_visit_watch.log" "$HOME/bin/starship_jp/_attack_watch.log" "$HOME/bin/platon/_store.log" "$HOME/projects/ask-author/_queue_watch.log" "$HOME/bin/cron/_log_rotate.log" >> "$HOME/bin/cron/_log_rotate.log" 2>&1
+
+# life-recorder: スマホのライフレコーダーの記録を取りに行く(毎分)。
+* * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/projects/life-recorder/home/life_recorder_fetch.sh" "$HOME/projects/life-recorder/_data" >> "$HOME/projects/life-recorder/_data/_fetch.log" 2>&1
+
+# ask-author: 公開 Ghost から作者へ回された質問が待ち行列に来たら、ntfy で知らせる(毎分。1回 約2秒)。
+# この PC が取りに行くだけ(サーバーは読むだけ)。AI は呼ばない。通知に入れるのは件数だけで、質問の文は入れない。
+# 副作用は通知と、知らせた質問の id の記録(_queue_told.txt)のみ。
+* * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/projects/ask-author/bin/ask_author_queue_watch.sh" jibundev-ghost:/home/ghost/ask_author_try/queue "$HOME/projects/ask-author/_queue_told.txt" "$HOME/bin/ntfy/ntfy_notification_send.sh" >> "$HOME/projects/ask-author/_queue_watch.log" 2>&1
