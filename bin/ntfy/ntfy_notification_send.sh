@@ -2,6 +2,8 @@
 # Send one short, non-sensitive message to a configured ntfy topic.
 # Reads configuration from the .env file next to this script.
 # --high: send this one with priority "high" whatever .env says. Phones can give each priority its own sound.
+# --open=<https address>: what the phone opens when the notification is tapped. No secret in it: it passes through the ntfy server.
+# --max: the same, with the loudest priority: for what cannot wait, such as an attack.
 set -euo pipefail
 
 SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
@@ -10,7 +12,7 @@ ENV_FILE="$SCRIPT_DIR/.env"
 
 usage() {
   echo "$SCRIPT_NAME: $1" >&2
-  echo "usage: $SCRIPT_NAME <message> [--high] [--dry-run] [--confirm]" >&2
+  echo "usage: $SCRIPT_NAME <message> [--high|--max] [--open=<https address>] [--dry-run] [--confirm]" >&2
   echo "example: $SCRIPT_NAME 'Codexの作業が完了しました'" >&2
   echo "example: printf '%s\\n' 'バックアップ完了' | $SCRIPT_NAME" >&2
   awk 'NR==1{next} /^#/{sub(/^# ?/, ""); print; next} {exit}' "${BASH_SOURCE[0]}" >&2
@@ -20,12 +22,16 @@ usage() {
 dry_run=false
 confirm=false
 high=false
+max=false
+open=()
 args=()
 for arg in "$@"; do
   case "$arg" in
     --dry-run) dry_run=true ;;
     --confirm) confirm=true ;;
     --high) high=true ;;
+    --max) max=true ;;
+    --open=https://*) open=(--header "X-Click: ${arg#--open=}") ;;
     --*) usage "Unknown option: $arg"; exit 1 ;;
     *) args+=("$arg") ;;
   esac
@@ -67,6 +73,7 @@ set -a
 source "$ENV_FILE"
 set +a
 if "$high"; then NTFY_PRIORITY=high; fi
+if "$max"; then NTFY_PRIORITY=max; fi
 
 for name in NTFY_SERVER NTFY_TOPIC NTFY_TITLE NTFY_PRIORITY; do
   if [ -z "${!name-}" ]; then
@@ -143,6 +150,7 @@ if curl \
   --max-time 30 \
   --header "X-Title: $NTFY_TITLE" \
   --header "X-Priority: $NTFY_PRIORITY" \
+  "${open[@]}" \
   --data-binary "$message" \
   "${NTFY_SERVER%/}/$NTFY_TOPIC" \
   >/dev/null; then

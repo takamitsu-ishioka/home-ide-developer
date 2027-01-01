@@ -55,7 +55,7 @@
 
 # ログの日替わり切り替え: due_watch の各ログを <log>.<日付> へ移し、7日より前を消す。
 # この PC は毎晩止まるので日中(12:01)に。各ジョブは毎回 >> で開き直すので移動後も新しいログに書く。
-1 12 * * * "$HOME/bin/cron/cron_run.sh" cron_log_rotate.sh 7 "$HOME"/bin/due_watch/_*.log "$HOME/bin/reminder/_send.log" "$HOME/bin/starship_jp/_mail_count_watch.log" "$HOME/bin/starship_jp/_visit_watch.log" "$HOME/bin/starship_jp/_attack_watch.log" "$HOME/bin/platon/_store.log" "$HOME/projects/ask-author/_queue_watch.log" "$HOME/bin/backup/_vault_send.log" "$HOME/bin/cron/_log_rotate.log" >> "$HOME/bin/cron/_log_rotate.log" 2>&1
+1 12 * * * "$HOME/bin/cron/cron_run.sh" cron_log_rotate.sh 7 "$HOME"/bin/due_watch/_*.log "$HOME/bin/reminder/_send.log" "$HOME/bin/starship_jp/_mail_count_watch.log" "$HOME/bin/starship_jp/_visit_watch.log" "$HOME/bin/starship_jp/_attack_watch.log" "$HOME/bin/platon/_store.log" "$HOME/projects/ask-author/_queue_watch.log" "$HOME/projects/ask-author/_queue_desk.log" "$HOME/projects/ask-author/_phone_bridge.log" "$HOME/bin/backup/_vault_send.log" "$HOME/bin/cron/_log_rotate.log" >> "$HOME/bin/cron/_log_rotate.log" 2>&1
 
 # life-recorder: スマホのライフレコーダーの記録を取りに行く(毎分)。
 * * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/projects/life-recorder/home/life_recorder_fetch.sh" "$HOME/projects/life-recorder/_data" >> "$HOME/projects/life-recorder/_data/_fetch.log" 2>&1
@@ -63,7 +63,12 @@
 # ask-author: 公開 Ghost から作者へ回された質問が待ち行列に来たら、ntfy で知らせる(毎分。1回 約2秒)。
 # この PC が取りに行くだけ(サーバーは読むだけ)。AI は呼ばない。通知に入れるのは件数だけで、質問の文は入れない。
 # 副作用は通知と、知らせた質問の id の記録(_queue_told.txt)のみ。
-* * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/projects/ask-author/bin/ask_author_queue_watch.sh" jibundev-ghost:/home/ghost/ask_author_try/queue "$HOME/projects/ask-author/_queue_told.txt" "$HOME/bin/ntfy/ntfy_notification_send.sh" >> "$HOME/projects/ask-author/_queue_watch.log" 2>&1
+* * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/projects/ask-author/bin/ask_author_queue_watch.sh" jibundev-ghost:/home/ghost/ask_author_try/queue "$HOME/projects/ask-author/_queue_told.txt" "$HOME/bin/ntfy/ntfy_notification_send.sh" https://ask.jibundev.starship.jp/desk/ >> "$HOME/projects/ask-author/_queue_watch.log" 2>&1
+
+# ask-author: 作者の机(http://127.0.0.1:18803/)と、スマホとの間をつなぐ橋を、いつも動かしておく(毎分見て、止まっていたら起動する)。
+# 机は質問を 20 秒ごとに取りに行き、main ghost(claude -p)が下書きを作る。橋は 4 秒ごとに、封をした箱を見に行く。外から入る口は作らない。
+* * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/projects/ask-author/bin/ask_author_keep.sh" "$HOME/projects/ask-author/_queue_desk.lock" "$HOME/projects/ask-author/bin/ask_author_queue_desk.sh" 18803 jibundev-ghost:/home/ghost/ask_author_try/queue jibundev-ghost:/home/ghost/ask_author_try/conversations "$HOME/projects/ask-author/bin/main_ghost_local_draft.sh" "$HOME/_taught/taught.jsonl" 20 >> "$HOME/projects/ask-author/_queue_desk.log" 2>&1
+* * * * * "$HOME/bin/cron/cron_run.sh" "$HOME/projects/ask-author/bin/ask_author_keep.sh" "$HOME/projects/ask-author/_phone_bridge.lock" "$HOME/projects/ask-author/bin/ask_author_phone_bridge.sh" "$HOME/projects/ask-author/_phone_key.json" http://127.0.0.1:18803 "$HOME/projects/ask-author/_phone_done.json" >> "$HOME/projects/ask-author/_phone_bridge.log" 2>&1
 
 # backup: 公開しない物と、この PC にしか無い物を、控えのサーバーへ送る(変わった分だけ)。うまくいかないときだけ ntfy で知らせる。
 # この PC の鍵では足すことしかできず、サーバーの中は読めず消せない。.env などの鍵は送らない。この PC は毎晩止まるので昼と夜の 1 日 2 回。
