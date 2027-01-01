@@ -36,11 +36,19 @@ def main():
         start, end, weekdays, weeks, message = cells
         if not all(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t) for t in (start, end)) or start >= end:
             fail(f"{rules.name} line {number}: bad time range {start}-{end}")
-        if not re.fullmatch(r"[1-7]+", weekdays) or not re.fullmatch(r"[1-5]+", weeks) or not message.strip():
-            fail(f"{rules.name} line {number}: bad weekdays, weeks or message")
-        nth = (now.day - 1) // 7 + 1
-        if (start <= clock < end and str(now.isoweekday()) in weekdays
-                and str(nth) in weeks and message not in sent):
+        if weeks == "-":  # one date instead of a weekday pattern
+            try:
+                today = datetime.strptime(weekdays, "%Y-%m-%d").date() == now.date()
+            except ValueError:
+                fail(f"{rules.name} line {number}: bad date {weekdays!r}")
+        else:
+            if not re.fullmatch(r"[1-7]+", weekdays) or not re.fullmatch(r"[1-5]+", weeks):
+                fail(f"{rules.name} line {number}: bad weekdays or weeks")
+            nth = (now.day - 1) // 7 + 1
+            today = str(now.isoweekday()) in weekdays and str(nth) in weeks
+        if not message.strip():
+            fail(f"{rules.name} line {number}: empty message")
+        if today and start <= clock < end and message not in sent:
             print(message)
 
 
